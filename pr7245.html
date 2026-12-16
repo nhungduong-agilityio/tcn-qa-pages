@@ -65,27 +65,36 @@ In no case should the app show a toast, go to Sign in, Profile, or show an "emai
   <a href="tel:+15555550100">8. tel link</a>
   <div class="expect">Expected: iPhone and Android <b>webview closes</b> (dialer may not open on iOS, same known issue). iPad: nothing happens.</div>
 </div>
+<div class="case">
+  <a href="sms:+15555550100">9. sms link</a>
+  <div class="expect">Expected: iPhone and Android <b>webview closes</b> (Messages may not open on iOS, same known issue).</div>
+</div>
 
 <h2>Frames: must not close the webview</h2>
 <div class="case">
-  <div class="title">9. Frame pointing at tcnetwork://</div>
+  <div class="title">10. Frame pointing at tcnetwork://</div>
   <iframe src="tcnetwork://confirm-change-email?emailChangeSuccess=true"></iframe>
   <div class="expect">Nothing to tap: the box stays empty on purpose. Expected: <b>this page stays open</b> after it loads.</div>
 </div>
 <div class="case">
-  <div class="title">10. Frame pointing at mailto:</div>
+  <div class="title">11. Frame pointing at mailto:</div>
   <iframe src="mailto:qa@example.com"></iframe>
   <div class="expect">Nothing to tap: the box stays empty on purpose. Expected on iOS: <b>this page stays open</b>, no mail app. On Android the webview may close (known follow-up).</div>
 </div>
 <div class="case">
-  <div class="title">11. Frame pointing at tel:</div>
+  <div class="title">12. Frame pointing at tel:</div>
   <iframe src="tel:+15555550100"></iframe>
   <div class="expect">Nothing to tap: the box stays empty on purpose. Expected on iOS: <b>this page stays open</b>, no dialer. On Android the webview may close (known follow-up).</div>
+</div>
+<div class="case">
+  <div class="title">13. Frame pointing at sms:</div>
+  <iframe src="sms:+15555550100"></iframe>
+  <div class="expect">Nothing to tap: the box stays empty on purpose. Expected on iOS: <b>this page stays open</b>, no Messages app. On Android the webview may close (known follow-up).</div>
 </div>
 
 <h2>Menu</h2>
 <div class="case">
-  <div class="expect">12. On any https page, tap ⋮ → <b>Open in browser</b>: the system browser opens that page. Share and Copy link still work.</div>
+  <div class="expect">14. On any https page, tap ⋮ → <b>Open in browser</b>: the system browser opens that page. Share and Copy link still work.</div>
 </div>
 </body>
 </html>
