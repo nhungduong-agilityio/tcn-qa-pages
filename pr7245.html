@@ -13,6 +13,7 @@
   .case a { display: block; font-size: 18px; font-weight: 600; padding: 6px 0; }
   .expect { font-size: 14px; color: #333; }
   .expect b { color: #0a7a2f; }
+  .title { font-size: 18px; font-weight: 600; padding: 6px 0; }
   iframe { width: 100%; height: 44px; border: 1px dashed #999; }
 </style>
 </head>
@@ -67,12 +68,14 @@ In no case should the app show a toast, go to Sign in, Profile, or show an "emai
 
 <h2>Frames: must not close the webview</h2>
 <div class="case">
+  <div class="title">9. Frame pointing at tcnetwork://</div>
   <iframe src="tcnetwork://confirm-change-email?emailChangeSuccess=true"></iframe>
-  <div class="expect">9. Frame pointing at tcnetwork://. Expected: <b>this page stays open</b> when it loads.</div>
+  <div class="expect">Nothing to tap: the box stays empty on purpose. Expected: <b>this page stays open</b> after it loads.</div>
 </div>
 <div class="case">
+  <div class="title">10. Frame pointing at mailto:</div>
   <iframe src="mailto:qa@example.com"></iframe>
-  <div class="expect">10. Frame pointing at mailto:. Expected on iOS: <b>this page stays open</b>, no mail app. On Android the webview may close (known follow-up).</div>
+  <div class="expect">Nothing to tap: the box stays empty on purpose. Expected on iOS: <b>this page stays open</b>, no mail app. On Android the webview may close (known follow-up).</div>
 </div>
 
 <h2>Menu</h2>
