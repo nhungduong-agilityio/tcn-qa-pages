@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA PR 7245 – Morning Note webview links</title>
+<style>
+  body { font: 16px/1.4 -apple-system, Roboto, sans-serif; margin: 0; padding: 16px; color: #111; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.note { color: #555; margin: 0 0 16px; font-size: 14px; }
+  h2 { font-size: 15px; text-transform: uppercase; color: #b3121b; margin: 24px 0 8px; }
+  .case { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  .case a { display: block; font-size: 18px; font-weight: 600; padding: 6px 0; }
+  .expect { font-size: 14px; color: #333; }
+  .expect b { color: #0a7a2f; }
+  iframe { width: 100%; height: 44px; border: 1px dashed #999; }
+</style>
+</head>
+<body>
+<script>
+  // Case 2: a page that navigates itself to an app link as soon as it loads
+  if (new URLSearchParams(location.search).has('redirect')) {
+    location.replace('tcnetwork://confirm-change-email?emailChangeSuccess=true');
+  }
+</script>
+<h1>QA – PR 7245</h1>
+<p class="note">Open this page from a Morning Note link. Re-open it after every case that closes the webview.
+In no case should the app show a toast, go to Sign in, Profile, or show an "email changed" message.</p>
+
+<h2>Blocked: app links</h2>
+<div class="case">
+  <a href="tcnetwork://confirm-change-email?emailChangeSuccess=true">1. Link to tcnetwork://</a>
+  <div class="expect">Expected: <b>webview closes</b>, nothing else happens.</div>
+</div>
+<div class="case">
+  <a href="?redirect=1">2. Page that redirects itself to tcnetwork://</a>
+  <div class="expect">Expected: <b>webview closes</b>, nothing else happens.</div>
+</div>
+<div class="case">
+  <a target="_blank" href="tcnetwork://confirm-change-email?emailChangeSuccess=true">3. New-tab (_blank) link to tcnetwork://</a>
+  <div class="expect">Expected: <b>webview closes</b>, nothing else happens.</div>
+</div>
+<div class="case">
+  <a href="intent://example.com#Intent;scheme=https;end">4. intent:// link</a>
+  <div class="expect">Expected: <b>webview closes</b>, no other app opens.</div>
+</div>
+
+<h2>Allowed: web links</h2>
+<div class="case">
+  <a href="https://tuckercarlson.com">5. https link</a>
+  <div class="expect">Expected: <b>page loads inside the webview</b>.</div>
+</div>
+<div class="case">
+  <a target="_blank" href="https://tuckercarlson.com">6. New-tab (_blank) https link</a>
+  <div class="expect">Expected: <b>page loads inside the webview</b>, Safari/Chrome does not open.</div>
+</div>
+
+<h2>Allowed: contact links</h2>
+<div class="case">
+  <a href="mailto:qa@example.com">7. mailto link</a>
+  <div class="expect">Expected: <b>webview closes</b>. Android: the mail app opens. iOS: the mail app does not open (known issue from before this PR).</div>
+</div>
+<div class="case">
+  <a href="tel:+15555550100">8. tel link</a>
+  <div class="expect">Expected: iPhone and Android <b>webview closes</b> (dialer may not open on iOS, same known issue). iPad: nothing happens.</div>
+</div>
+
+<h2>Frames: must not close the webview</h2>
+<div class="case">
+  <iframe src="tcnetwork://confirm-change-email?emailChangeSuccess=true"></iframe>
+  <div class="expect">9. Frame pointing at tcnetwork://. Expected: <b>this page stays open</b> when it loads.</div>
+</div>
+<div class="case">
+  <iframe src="mailto:qa@example.com"></iframe>
+  <div class="expect">10. Frame pointing at mailto:. Expected on iOS: <b>this page stays open</b>, no mail app. On Android the webview may close (known follow-up).</div>
+</div>
+
+<h2>Menu</h2>
+<div class="case">
+  <div class="expect">11. On any https page, tap ⋮ → <b>Open in browser</b>: the system browser opens that page. Share and Copy link still work.</div>
+</div>
+</body>
+</html>
