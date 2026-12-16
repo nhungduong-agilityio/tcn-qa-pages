@@ -34,67 +34,71 @@ In no case should the app show a toast, go to Sign in, Profile, or show an "emai
   <div class="expect">Expected: <b>webview closes</b>, nothing else happens.</div>
 </div>
 <div class="case">
-  <a href="?redirect=1">2. Page that redirects itself to tcnetwork://</a>
+  <a href="tcnetwork://login/confirm?email=qa@example.com&amp;token=000000">2. Link to tcnetwork://login/confirm (sign-in code)</a>
+  <div class="expect">Expected: <b>webview closes</b>, no sign-in attempt, no Sign in screen.</div>
+</div>
+<div class="case">
+  <a href="?redirect=1">3. Page that redirects itself to tcnetwork://</a>
   <div class="expect">Expected: <b>webview closes</b>, nothing else happens.</div>
 </div>
 <div class="case">
-  <a target="_blank" href="tcnetwork://confirm-change-email?emailChangeSuccess=true">3. New-tab (_blank) link to tcnetwork://</a>
+  <a target="_blank" href="tcnetwork://confirm-change-email?emailChangeSuccess=true">4. New-tab (_blank) link to tcnetwork://</a>
   <div class="expect">Expected: <b>webview closes</b>, nothing else happens.</div>
 </div>
 <div class="case">
-  <a href="intent://example.com#Intent;scheme=https;end">4. intent:// link</a>
+  <a href="intent://example.com#Intent;scheme=https;end">5. intent:// link</a>
   <div class="expect">Expected: <b>webview closes</b>, no other app opens.</div>
 </div>
 
 <h2>Allowed: web links</h2>
 <div class="case">
-  <a href="https://tuckercarlson.com">5. https link</a>
+  <a href="https://tuckercarlson.com">6. https link</a>
   <div class="expect">Expected: <b>page loads inside the webview</b>.</div>
 </div>
 <div class="case">
-  <a target="_blank" href="https://tuckercarlson.com">6. New-tab (_blank) https link</a>
+  <a target="_blank" href="https://tuckercarlson.com">7. New-tab (_blank) https link</a>
   <div class="expect">Expected: <b>page loads inside the webview</b>, Safari/Chrome does not open.</div>
 </div>
 
 <h2>Allowed: contact links</h2>
 <div class="case">
-  <a href="mailto:qa@example.com">7. mailto link</a>
+  <a href="mailto:qa@example.com">8. mailto link</a>
   <div class="expect">Expected: <b>webview closes</b>. Android: the mail app opens. iOS: the mail app does not open (known issue from before this PR).</div>
 </div>
 <div class="case">
-  <a href="tel:+15555550100">8. tel link</a>
+  <a href="tel:+15555550100">9. tel link</a>
   <div class="expect">Expected: iPhone and Android <b>webview closes</b> (dialer may not open on iOS, same known issue). iPad: nothing happens.</div>
 </div>
 <div class="case">
-  <a href="sms:+15555550100">9. sms link</a>
+  <a href="sms:+15555550100">10. sms link</a>
   <div class="expect">Expected: iPhone and Android <b>webview closes</b> (Messages may not open on iOS, same known issue).</div>
 </div>
 
 <h2>Frames: must not close the webview</h2>
 <div class="case">
-  <div class="title">10. Frame pointing at tcnetwork://</div>
+  <div class="title">11. Frame pointing at tcnetwork://</div>
   <iframe src="tcnetwork://confirm-change-email?emailChangeSuccess=true"></iframe>
   <div class="expect">Nothing to tap: the box stays empty on purpose. Expected: <b>this page stays open</b> after it loads.</div>
 </div>
 <div class="case">
-  <div class="title">11. Frame pointing at mailto:</div>
+  <div class="title">12. Frame pointing at mailto:</div>
   <iframe src="mailto:qa@example.com"></iframe>
   <div class="expect">Nothing to tap: the box stays empty on purpose. Expected on iOS: <b>this page stays open</b>, no mail app. On Android the webview may close (known follow-up).</div>
 </div>
 <div class="case">
-  <div class="title">12. Frame pointing at tel:</div>
+  <div class="title">13. Frame pointing at tel:</div>
   <iframe src="tel:+15555550100"></iframe>
   <div class="expect">Nothing to tap: the box stays empty on purpose. Expected on iOS: <b>this page stays open</b>, no dialer. On Android the webview may close (known follow-up).</div>
 </div>
 <div class="case">
-  <div class="title">13. Frame pointing at sms:</div>
+  <div class="title">14. Frame pointing at sms:</div>
   <iframe src="sms:+15555550100"></iframe>
   <div class="expect">Nothing to tap: the box stays empty on purpose. Expected on iOS: <b>this page stays open</b>, no Messages app. On Android the webview may close (known follow-up).</div>
 </div>
 
 <h2>Menu</h2>
 <div class="case">
-  <div class="expect">14. On any https page, tap ⋮ → <b>Open in browser</b>: the system browser opens that page. Share and Copy link still work.</div>
+  <div class="expect">15. On any https page, tap ⋮ → <b>Open in browser</b>: the system browser opens that page. Share and Copy link still work.</div>
 </div>
 </body>
 </html>
