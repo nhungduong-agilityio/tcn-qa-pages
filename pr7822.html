@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA PR 7822 – Morning Note contact links</title>
+<style>
+  body { font: 16px/1.4 -apple-system, Roboto, sans-serif; margin: 0; padding: 16px; color: #111; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.note { color: #555; margin: 0 0 16px; font-size: 14px; }
+  h2 { font-size: 15px; text-transform: uppercase; color: #b3121b; margin: 24px 0 8px; }
+  .case { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  .case a { display: block; font-size: 18px; font-weight: 600; padding: 6px 0; }
+  .expect { font-size: 14px; color: #333; }
+  .expect b { color: #0a7a2f; }
+  #status { font-size: 20px; font-weight: 600; margin: 16px 0; }
+  #status.done { color: #0a7a2f; }
+</style>
+</head>
+<body>
+<main id="cases">
+  <h1>QA – PR 7822</h1>
+  <p class="note">Open this page from a Morning Note link. Re-open it after every case that closes the webview.</p>
+
+  <h2>Hidden frames: must not close the webview</h2>
+  <div class="case">
+    <a href="?frame=sms">1. Page with a hidden sms: frame</a>
+    <div class="expect">Do not tap anything on the next page. Expected on iOS and Android: <b>the page stays open</b>, no Messages app.</div>
+  </div>
+  <div class="case">
+    <a href="?frame=tel">2. Page with a hidden tel: frame</a>
+    <div class="expect">Do not tap anything on the next page. Expected on iOS and Android: <b>the page stays open</b>, no dialer.</div>
+  </div>
+  <div class="case">
+    <a href="?frame=mailto">3. Page with a hidden mailto: frame</a>
+    <div class="expect">Do not tap anything on the next page. Expected on iOS and Android: <b>the page stays open</b>, no mail app.</div>
+  </div>
+
+  <h2>Contact links you tap</h2>
+  <div class="case">
+    <a href="sms:+15555550100?body=QA%20test">4. sms link</a>
+    <div class="expect">Android: <b>nothing happens</b>, the page stays open. iPhone: <b>webview closes</b> (Messages may not open, known issue from before this PR).</div>
+  </div>
+  <div class="case">
+    <a href="tel:+15555550100">5. tel link</a>
+    <div class="expect">Android: <b>nothing happens</b>, the page stays open. iPhone: <b>webview closes</b> (dialer may not open, same known issue). iPad: nothing happens.</div>
+  </div>
+  <div class="case">
+    <a href="mailto:qa@example.com">6. mailto link</a>
+    <div class="expect">Android: <b>nothing happens</b>, the page stays open. iOS: <b>webview closes</b> (the mail app may not open, same known issue).</div>
+  </div>
+
+  <h2>Web links</h2>
+  <div class="case">
+    <a href="https://tuckercarlson.com">7. https link</a>
+    <div class="expect">Expected on iOS and Android: <b>page loads inside the webview</b>.</div>
+  </div>
+</main>
+
+<main id="frame-case" hidden>
+  <h1 id="frame-title"></h1>
+  <p class="note">Do not tap anything. Wait for the green message.</p>
+  <div id="status" role="status"></div>
+  <div class="case">
+    <div class="expect">Pass: <b>the green message appears and no other app opened</b>.<br>Fail: the webview closes by itself, or another app opens.</div>
+  </div>
+  <div class="case"><a href="pr7822.html">Back to all cases</a></div>
+</main>
+
+<script>
+  const FRAME_URLS = {
+    sms: 'sms:+15555550100?body=QA%20test',
+    tel: 'tel:+15555550100',
+    mailto: 'mailto:qa@example.com',
+  };
+  const type = new URLSearchParams(location.search).get('frame');
+
+  if (type in FRAME_URLS) {
+    const status = document.getElementById('status');
+    document.getElementById('cases').hidden = true;
+    document.getElementById('frame-case').hidden = false;
+    document.getElementById('frame-title').textContent = `Hidden ${type}: frame`;
+    status.textContent = 'The hidden frame loads in 3 seconds…';
+
+    setTimeout(() => {
+      const frame = document.createElement('iframe');
+      frame.style.display = 'none';
+      frame.src = FRAME_URLS[type];
+      document.body.appendChild(frame);
+      status.textContent = 'Hidden frame loaded. Checking…';
+
+      // Leave time for the webview to close or another app to open before calling it a pass
+      setTimeout(() => {
+        status.textContent = 'This page is still open. Pass if no other app opened.';
+        status.className = 'done';
+      }, 3000);
+    }, 3000);
+  }
+</script>
+</body>
+</html>
